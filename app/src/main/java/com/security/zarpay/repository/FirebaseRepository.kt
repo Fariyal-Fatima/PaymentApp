@@ -1,5 +1,6 @@
 package com.security.zarpay.repository
 
+import android.util.Log
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.database.DataSnapshot
@@ -15,8 +16,6 @@ import com.google.firebase.database.ServerValue
 class FirebaseRepository {
 
     private val database = FirebaseDatabase.getInstance("https://zarpay-91a2e-default-rtdb.asia-southeast1.firebasedatabase.app").reference
-
-    // Real-time listener for user data (balance, name, etc.)
     fun getUserData(userId: String): Flow<FirebaseUser?> = callbackFlow {
         val ref = database.child("users").child(userId)
         val listener = object : ValueEventListener {
@@ -31,8 +30,6 @@ class FirebaseRepository {
         ref.addValueEventListener(listener)
         awaitClose { ref.removeEventListener(listener) }
     }
-
-    // Real-time listener for transactions list
     fun getTransactions(userId: String): Flow<List<FirebaseTransaction>> = callbackFlow {
         val ref = database.child("transactions").child(userId)
         val listener = object : ValueEventListener {
@@ -49,11 +46,7 @@ class FirebaseRepository {
         ref.addValueEventListener(listener)
         awaitClose { ref.removeEventListener(listener) }
     }
-
-    // Send money — atomic-ish balance update + transaction record
     class InsufficientBalanceException : Exception("Insufficient balance")
-
-    // class ke andar
     suspend fun sendMoney(
         senderId: String,
         receiverId: String,
@@ -63,7 +56,7 @@ class FirebaseRepository {
         return try {
             require(amount > 0) { "Invalid amount" }
             require(senderId != receiverId) { "You cannot send money to yourself" }
-
+            Log.d("ZarPay", "senderId=$senderId receiverId=$receiverId")
             val senderSnapshot = database.child("users").child(senderId).get().await()
             val receiverSnapshot = database.child("users").child(receiverId).get().await()
 
@@ -79,8 +72,6 @@ class FirebaseRepository {
             val senderName = senderSnapshot.child("name").getValue(String::class.java) ?: ""
             val transactionId = UUID.randomUUID().toString()
             val refId = "UTR${(100000..999999).random()}"
-
-            // Map use kiya kyunki ServerValue.TIMESTAMP model ke Long field mein nahi jaa sakta
             fun txnMap(name: String, signedAmount: Long) = mapOf(
                 "transactionId" to transactionId,
                 "senderId" to senderId,
@@ -91,8 +82,6 @@ class FirebaseRepository {
                 "status" to "Success",
                 "refId" to refId
             )
-
-            // Saare paths ek saath: ya sab likhe jaate hain, ya kuch bhi nahi
             val updates = hashMapOf<String, Any>(
                 "users/$senderId/balance" to ServerValue.increment(-amount),
                 "users/$receiverId/balance" to ServerValue.increment(amount),
@@ -103,6 +92,7 @@ class FirebaseRepository {
             database.updateChildren(updates).await()
             Result.success(Unit)
         } catch (e: Exception) {
+            Log.e("ZarPay", "sendMoney failed: ${e.message}", e)
             Result.failure(e)
         }
     }

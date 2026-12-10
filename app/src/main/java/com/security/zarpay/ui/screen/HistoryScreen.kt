@@ -5,11 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBarDefaults.colors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,39 +28,44 @@ import com.security.zarpay.ui.components.SpendingCard
 import com.security.zarpay.ui.components.StatementCard
 import com.security.zarpay.ui.components.TransactionItem
 import com.security.zarpay.ui.theme.ZarPayTheme
-import com.security.zarpay.ui.components.Icons as BottomNavBar
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
+
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
+
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.security.zarpay.ui.components.BottomNavBar
-import com.security.zarpay.ui.components.ContactListItem
-import com.security.zarpay.ui.components.Icons
-import com.security.zarpay.ui.components.PayHeader
-import com.security.zarpay.ui.components.PaySearchBar
-import com.security.zarpay.ui.components.PaymentMethodsGrid
-import com.security.zarpay.ui.model.Contact
+import androidx.compose.foundation.lazy.items
+import com.security.zarpay.ui.components.TransactionRow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.firebase.auth.FirebaseAuth
+
 import com.security.zarpay.ui.theme.LocalZarPayColors
-import com.security.zarpay.ui.theme.ZarPayTheme
+import com.security.zarpay.ui.viewmodel.HistoryViewModel
+
 private val ScreenBg = Color(0xFF0B0E1A)
 
 @Composable
+
 fun HistoryScreen(
     onBack: () -> Unit = {},
-    onNavigate: (String) -> Unit = {}
+    onNavigate: (String) -> Unit = {},
+    historyViewModel: HistoryViewModel = viewModel()
 ) {
 
     val colors = LocalZarPayColors.current
     var selectedFilter by remember { mutableStateOf("All") }
+    val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+    val uiState by historyViewModel.uiState.collectAsState()
+
+    LaunchedEffect(userId) {
+        if (userId.isNotEmpty()) {
+            historyViewModel.loadData(userId)
+        }
+    }
 
     val spendingCategories = remember {
         listOf(
@@ -75,6 +75,7 @@ fun HistoryScreen(
             SpendingCategory("Other", 1200, Color(0xFFE8916B))
         )
     }
+
 
     val allTransactions = remember {
         listOf(
@@ -161,6 +162,7 @@ fun HistoryScreen(
                 item {
                     StatementCard(onDownloadClick = { /* TODO: hook up PDF generation */ })
                 }
+
                 item {
                     Text(
                         text = "THIS MONTH",
@@ -170,9 +172,24 @@ fun HistoryScreen(
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
-                items(filteredTransactions, key = { it.id }) { transaction ->
-                    TransactionItem(transaction)
-
+                    items(items = uiState.transactions) { tx ->
+                        TransactionRow(tx.name, formatTimestamp(tx.timestamp), tx.amount, tx.status, tx.refId)
+                    }
+                 item {Text(
+                     text = "Demo",
+                     color = colors.textPrimary,
+                     fontSize = 12.sp,
+                     fontWeight = FontWeight.Medium,
+                     modifier = Modifier.padding(top = 8.dp)
+                 )  }
+                items(allTransactions) { t ->
+                    TransactionRow(
+                        t.name,
+                        time = t.date,
+                        t.amount,
+                        status = t.status.name,
+                        refId = t.utr.orEmpty()
+                    )
                 }
                 item { Spacer(modifier = Modifier.height(12.dp)) }
             }

@@ -22,17 +22,18 @@ import com.security.zarpay.ui.theme.LocalZarPayColors
 
 @Composable
 fun PaySearchBar(
+    value:String,
+    onValueChange:(String)->Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalZarPayColors.current
-    var searchText by remember { mutableStateOf("") }
 
     OutlinedTextField(
-        value = searchText,
-        onValueChange = { searchText = it },
+        value = value,
+        onValueChange = onValueChange,
         placeholder = {
             Text(
-                text = "Name, UPI ID, or mobile",
+                text = "Search by name or mobile",
                 color = colors.textSecondary
             )
         },

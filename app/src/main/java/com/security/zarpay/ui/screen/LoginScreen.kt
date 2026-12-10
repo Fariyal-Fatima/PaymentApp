@@ -50,7 +50,6 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(24.dp))
             .background(colors.background)
             .padding(24.dp),
         verticalArrangement = Arrangement.Center

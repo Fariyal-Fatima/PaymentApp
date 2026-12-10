@@ -2,6 +2,7 @@ package com.security.zarpay.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,24 +38,27 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.security.zarpay.ui.viewmodel.SearchState
+import com.security.zarpay.ui.viewmodel.SearchViewModel
 import com.security.zarpay.ui.components.ContactListItem
 import com.security.zarpay.ui.components.PayHeader
 import com.security.zarpay.ui.components.PaySearchBar
 import com.security.zarpay.ui.components.PaymentMethodsGrid
-import com.security.zarpay.ui.model.Contact
 import com.security.zarpay.ui.theme.LocalZarPayColors
 import com.security.zarpay.ui.theme.ZarPayTheme
 import com.security.zarpay.ui.viewmodel.PayViewModel
 import com.security.zarpay.ui.viewmodel.PaymentState
-
-
+import com.security.zarpay.util.rupeesToPaise
+import com.security.zarpay.ui.model.Contact
 @Composable
 fun PayScreen(
     onContactSelected: () -> Unit = {},
     onBack: () -> Unit = {},
-            payViewModel: PayViewModel = viewModel()
+            payViewModel: PayViewModel = viewModel(),
+    searchViewModel: SearchViewModel = viewModel()
 ) {
-
+    val query by searchViewModel.query.collectAsState()
+    val searchState by searchViewModel.state.collectAsState()
     val colors = LocalZarPayColors.current
     val paymentState by payViewModel.paymentState.collectAsState()
 
@@ -86,35 +91,84 @@ fun PayScreen(
     ) {
         item { PayHeader(onBack = onBack) }
 
-        item { PaySearchBar() }
+        item {
+            PaySearchBar(
+                value = query,
+                onValueChange = searchViewModel::onQueryChange
+            )
+        }
 
         item { PaymentMethodsGrid() }
 
-        item {
-            androidx.compose.material3.Text(
-                text = "FREQUENT CONTACTS",
-                color = colors.textSecondary,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp
-            )
-        }
-
-        items(contacts) { contact ->
-            ContactListItem(
-                contact = contact,
-                onSendClick = {
-                    selectedContact = contact
-                    showDialog = true
+        when (val s = searchState) {
+            SearchState.Idle -> {
+                item {
+                    Text(
+                        text = "FREQUENT CONTACTS",
+                        color = colors.textSecondary,
+                        fontSize = 12.sp,
+                        letterSpacing = 1.sp
+                    )
                 }
-            )
-            HorizontalDivider(
-                color = colors.textSecondary.copy(0.15f),
-                thickness = 0.5.dp,
-                modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)
-            )
+                items(contacts) { contact ->
+                    ContactListItem(
+                        contact = contact,
+                        onSendClick = {
+                            selectedContact = contact
+                            showDialog = true
+                        }
+                    )
+                    HorizontalDivider(
+                        color = colors.textSecondary.copy(0.15f),
+                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)
+                    )
+                }
+            }
 
+            SearchState.Loading -> item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            SearchState.NotFound -> item {
+                Text("User not found", color = colors.textSecondary)
+            }
+
+            is SearchState.Results -> {
+                item {
+                    Text(
+                        text = "SEARCH RESULTS",
+                        color = colors.textSecondary,
+                        fontSize = 12.sp,
+                        letterSpacing = 1.sp
+                    )
+                }
+                items(s.users) { u ->
+                    val contact = Contact(
+                        name = u.name,
+                        upiId = u.uid,
+                        timesUsed = 0,
+                        avatarColor = avatarColorFor(u.name),
+                        subtitle = if (u.phoneLast4.isNotBlank()) "******${u.phoneLast4}" else "Mobile not available"
+                    )
+
+                    ContactListItem(
+                        contact = contact,
+                        onSendClick = {
+                            selectedContact = contact
+                            showDialog = true
+                        }
+                    )
+                    HorizontalDivider(
+                        color = colors.textSecondary.copy(0.15f),
+                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)
+                    )
+                }
+            }
         }
-
     }
 
 
@@ -133,7 +187,7 @@ fun PayScreen(
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
                         value = mpin,
-                        onValueChange = { if (it.length <= 4) mpin = it },
+                        onValueChange = { if (it.length <= 6) mpin = it },
                         label = { Text("Enter MPIN") },
                         modifier = Modifier.fillMaxWidth(),
                         visualTransformation = PasswordVisualTransformation(),
@@ -151,25 +205,27 @@ fun PayScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = {
-                        val amountValue = amount.toLongOrNull()
-                        if (amountValue != null && amountValue > 0 && mpin.length == 4) {
-                            payViewModel.sendPayment(
-                                receiverName = selectedContact!!.name,
-                                receiverId = selectedContact!!.upiId,
-                                amount = amountValue,
-                                enteredMpin = mpin
-                            )
+                    enabled = paymentState !is PaymentState.Loading,
+                            onClick = {
+                                val paise = rupeesToPaise(amount)
+                                val contact = selectedContact
+                                if (paise != null && paise > 0 && mpin.length == 6 && contact != null) {
+                                    payViewModel.sendPayment(
+                                        receiverName = contact.name,
+                                        receiverId = contact.upiId,
+                                        amount = paise,
+                                        enteredMpin = mpin
+                                    )
+                                }
+                            }
+                        ) {
+                            if (paymentState is PaymentState.Loading) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                            } else {
+                                Text("Pay")
+                            }
                         }
-                    }
-                ) {
-                    if (paymentState is PaymentState.Loading) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp))
-                    } else {
-                        Text("Pay")
-                    }
-                }
-            },
+                    },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
                     Text("Cancel")
@@ -186,3 +242,10 @@ fun PayScreenPreview() {
         PayScreen()
     }
 }
+    private val avatarColors = listOf(
+        Color(0xFF6C63FF), Color(0xFF00D9A3), Color(0xFFFF5C5C),
+        Color(0xFFFFA726), Color(0xFF00BCD4)
+    )
+
+    private fun avatarColorFor(name: String): Color =
+        avatarColors[kotlin.math.abs(name.hashCode()) % avatarColors.size]

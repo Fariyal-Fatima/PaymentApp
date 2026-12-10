@@ -36,7 +36,7 @@ fun TransactionRow(name: String, time: String, amount: Long, status: String, ref
         Column(horizontalAlignment = Alignment.End) {
             Spacer(modifier = Modifier.height(1.dp))
             Text(
-                if (amount >= 0) "+₹${"%.0f".format(amount)}" else "-₹${"%.0f".format(-amount)}",
+                if (amount >= 0) "+₹${"%.2f".format(amount/100.0)}" else "-₹${"%.2f".format(-amount/100.0)}",
                 color = if (amount >= 0) colors.positive else colors.negative,
                 fontWeight = FontWeight.Bold, fontSize = 14.sp
             )

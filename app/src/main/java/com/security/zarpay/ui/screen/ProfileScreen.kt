@@ -1,5 +1,7 @@
 package com.security.zarpay.ui.screen
 
+import android.R.attr.subtitle
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -45,26 +47,45 @@ import com.security.zarpay.ui.theme.ThemeManager
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.firebase.auth.FirebaseAuth
+import com.security.zarpay.ui.viewmodel.ProfileViewModel
 
 private val ScreenBg = Color(0xFF0B0E1A)
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
-    userName: String = "Fariyal Fatima",
     onNavigate: (String) -> Unit = {},
-    onLogout: () -> Unit = {}
+    onLogout: () -> Unit = {},
+    profileViewModel: ProfileViewModel = viewModel()
 
 ) {
 
     val colors = LocalZarPayColors.current
-    val stats = remember {
+    val userId = FirebaseAuth.getInstance().currentUser?.uid ?: "".trim()
+    val uiState by profileViewModel.uiState.collectAsState()
+    LaunchedEffect(userId) {
+        if(userId.isNotEmpty()){
+            profileViewModel.loadData(userId)
+        }
+    }
+    val stats = remember(uiState){
         listOf(
-            ProfileStat(value = "\u20B99.5K", label = "Sent this month"),
-            ProfileStat(value = "24", label = "Transactions")
+            ProfileStat(value = "₹%.0f".format(uiState.sentThisMonth/100.0), label = "Sent this month"),
+            ProfileStat(value = uiState.transectionCount.toString(), label = "Transactions")
         )
     }
-
+    var themeExpanded by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
     val menuItems = remember {
         listOf(
             ProfileMenuItem(
@@ -74,6 +95,7 @@ fun ProfileScreen(
                 label = "Linked bank accounts",
                 badge = "1 active",
                 badgeColor = Color(0xFF1E5C4A)
+
             ),
             ProfileMenuItem(
                 icon = Icons.Filled.Shield,
@@ -99,7 +121,9 @@ fun ProfileScreen(
                 icon = Icons.Filled.Palette,
                 iconBgColor = Color(0xFF3DDC97).copy(alpha = 0.15f),
                 iconTint = Color(0xFF3DDC97),
-                label = "Mode — Dark, Light"
+                label = "App theme",
+                onClick = {themeExpanded = !themeExpanded}
+
             ),
             ProfileMenuItem(
                 icon = Icons.Filled.Description,
@@ -139,8 +163,8 @@ fun ProfileScreen(
             ) {
                 item {
                     ProfileHeaderCard(
-                        name = userName,
-                        subtitle = "fatima.fariyal \u00B7 9876543210",
+                        name =uiState.user?.name?.trim() ?: "" ,
+                        subtitle = uiState.user?.let { "${it.bankName} XXXX ${it.lastFour}"}?:"",
                         isKycVerified = true
                     )
                 }
@@ -148,43 +172,35 @@ fun ProfileScreen(
                     ProfileStatsRow(stats = stats)
                 }
 
-                item {
-                    Text(
-                        text = "App Theme",
-                        color = colors.textSecondary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        ThemeChip(
-                            label = "Dark",
-                            isSelected = ThemeManager.currentTheme == AppThemeMode.MIDNIGHT_BLUE,
-                            onClick = { ThemeManager.currentTheme = AppThemeMode.MIDNIGHT_BLUE },
-                            colors = colors
-                        )
-                        ThemeChip(
-                            label = "Light",
-                            isSelected = ThemeManager.currentTheme == AppThemeMode.CLEAN_WHITE,
-                            onClick = { ThemeManager.currentTheme = AppThemeMode.CLEAN_WHITE },
-                            colors = colors
-                        )
-                        ThemeChip(
-                            label = "Hero",
-                            isSelected = ThemeManager.currentTheme == AppThemeMode.MARVEL,
-                            onClick = { ThemeManager.currentTheme = AppThemeMode.MARVEL },
-                            colors = colors
-                        )
-
-                    }
-                }
-
                 items(menuItems) { menuItem ->
-                    ProfileMenuItemRow(item = menuItem)
+                    Column {
+                        ProfileMenuItemRow(item = menuItem)
+
+                        if (menuItem.label == "App theme") {
+                            AnimatedVisibility(visible = themeExpanded) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState())
+                                        .padding(top = 4.dp, bottom = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    ThemeChip(
+                                        label = "Dark",
+                                        isSelected = ThemeManager.currentTheme == AppThemeMode.MIDNIGHT_BLUE,
+                                        onClick = { ThemeManager.currentTheme = AppThemeMode.MIDNIGHT_BLUE },
+                                        colors = colors
+                                    )
+                                    ThemeChip(
+                                        label = "Light",
+                                        isSelected = ThemeManager.currentTheme == AppThemeMode.CLEAN_WHITE,
+                                        onClick = { ThemeManager.currentTheme = AppThemeMode.CLEAN_WHITE },
+                                        colors = colors
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
                 item {
@@ -203,6 +219,7 @@ fun ProfileScreen(
                 item { Spacer(modifier = Modifier.height(12.dp)) }
             }
         }
+
     }
 @Composable
 fun ThemeChip(

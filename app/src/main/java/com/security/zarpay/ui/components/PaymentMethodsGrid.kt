@@ -22,10 +22,10 @@ fun PaymentMethodsGrid(
 
     val colors = LocalZarPayColors.current
     val methods = listOf(
-        PaymentMethod(Icons.Default.QrCodeScanner, "Scan QR", "Camera open", colors.actionScan),
-        PaymentMethod(Icons.Default.Call, "By mobile", "Any number", colors.actionSend),
-        PaymentMethod(Icons.Default.AlternateEmail, "UPI ID", "Enter @id",colors.actionRequest),
-        PaymentMethod(Icons.Default.AccountBalance, "Bank a/c", "IFSC + acc", colors.actionSplit)
+        PaymentMethod(Icons.Default.QrCodeScanner, "Scan QR", "Camera open , coming soon", colors.actionScan),
+        PaymentMethod(Icons.Default.Call, "By mobile", "Any number, coming soon", colors.actionSend),
+        PaymentMethod(Icons.Default.AlternateEmail, "UPI ID", "Enter @id,coming soon",colors.actionRequest),
+        PaymentMethod(Icons.Default.AccountBalance, "Bank a/c", "IFSC + acc,coming soon", colors.actionSplit)
     )
 
     Column(

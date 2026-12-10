@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,11 +64,22 @@ fun ProfileHeaderCard(
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
-                Text(
-                    text = subtitle,
-                    color = SubTextColor,
-                    fontSize = 13.sp
-                )
+                if (subtitle.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.CreditCard,
+                            contentDescription = null,
+                            tint = SubTextColor,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = subtitle,
+                            color = SubTextColor,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
                 if (isKycVerified) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

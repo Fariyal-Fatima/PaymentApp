@@ -1,5 +1,6 @@
 package com.security.zarpay.ui.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.security.zarpay.repository.FirebaseRepository
@@ -7,6 +8,7 @@ import com.security.zarpay.ui.model.FirebaseUser
 import com.security.zarpay.ui.model.FirebaseTransaction
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -34,9 +36,11 @@ class HomeViewModel : ViewModel() {
                     transactions = transactions,
                     isLoading = false
                 )
-            }.collect { state ->
-                _uiState.value = state
-            }
+            }.catch { e ->
+            Log.e("ZarPay", "flow error: ${e.message}", e)
+        }.collect { state ->
+            _uiState.value = state
+        }
         }
     }
 }

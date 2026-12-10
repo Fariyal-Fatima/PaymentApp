@@ -13,24 +13,19 @@ sealed class AuthState {
     object Success : AuthState()
     data class Error(val message: String) : AuthState()
 }
-
 class AuthViewModel : ViewModel() {
-
     private val repository = AuthRepository()
-
     private val _authState = MutableStateFlow<AuthState>(AuthState.Idle)
     val authState: StateFlow<AuthState> = _authState
 
-    fun signUp(name: String, email: String, password: String, mpin: String) {
-        // Basic validation
-        if (name.isBlank() || email.isBlank() || password.isBlank() || mpin.length != 4) {
+    fun signUp(name: String, email: String, password: String, mpin: String, phone:String) {
+        if (name.isBlank() || email.isBlank() || password.isBlank() || mpin.length != 6) {
             _authState.value = AuthState.Error("Please fill all fields correctly")
             return
         }
-
         _authState.value = AuthState.Loading
         viewModelScope.launch {
-            val result = repository.signUp(name, email, password, mpin)
+            val result = repository.signUp(name, email, password, mpin,phone)
             result.onSuccess {
                 _authState.value = AuthState.Success
             }.onFailure { e ->
@@ -38,7 +33,6 @@ class AuthViewModel : ViewModel() {
             }
         }
     }
-
     fun login(email: String, password: String) {
         if (email.isBlank() || password.isBlank()) {
             _authState.value = AuthState.Error("Please enter email and password")

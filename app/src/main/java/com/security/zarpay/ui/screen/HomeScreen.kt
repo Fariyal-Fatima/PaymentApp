@@ -75,9 +75,10 @@ fun HomeScreen(
                     Text("See all >", color = colors.textPrimary, fontSize = 12.sp)
                 }
             }
-        items(items = uiState.transactions) { tx ->
-            TransactionRow(tx.name, formatTimestamp(tx.timestamp), tx.amount, tx.status, tx.refId)
-        }
+
+    items(items = uiState.transactions) { tx ->
+        TransactionRow(tx.name, formatTimestamp(tx.timestamp), tx.amount, tx.status, tx.refId)
+    }
         }
     }
 fun formatTimestamp(timestamp: Long): String {
