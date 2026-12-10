@@ -31,6 +31,7 @@ import com.security.zarpay.ui.viewmodel.HomeViewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.security.zarpay.util.formatRupees
 

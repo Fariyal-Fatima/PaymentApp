@@ -11,10 +11,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.security.zarpay.ui.theme.LocalZarPayColors
-
+import com.security.zarpay.util.avatarColorFor
+import com.security.zarpay.util.initialsOf
 @Composable
 fun TransactionRow(name: String, time: String, amount: Long, status: String, refId: String) {
     val colors = LocalZarPayColors.current
+    val avatarColor = avatarColorFor(name)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -22,10 +24,10 @@ fun TransactionRow(name: String, time: String, amount: Long, status: String, ref
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier.size(38.dp).background(colors.textPrimary.copy(alpha = 0.2f), CircleShape),
+                modifier = Modifier.size(38.dp).background(avatarColor.copy(alpha = 0.2f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(name.take(2).uppercase(), color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(initialsOf(name).uppercase(), color = avatarColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(10.dp))
             Column {
@@ -36,12 +38,13 @@ fun TransactionRow(name: String, time: String, amount: Long, status: String, ref
         Column(horizontalAlignment = Alignment.End) {
             Spacer(modifier = Modifier.height(1.dp))
             Text(
-                if (amount >= 0) "+₹${"%.2f".format(amount/100.0)}" else "-₹${"%.2f".format(-amount/100.0)}",
+                if (amount >= 0) "+₹${"%.2f".format(amount / 100.0)}"
+                else "-₹${"%.2f".format(-amount / 100.0)}",
                 color = if (amount >= 0) colors.positive else colors.negative,
-                fontWeight = FontWeight.Bold, fontSize = 14.sp
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp
             )
             Text(refId, color = colors.textSecondary, fontSize = 10.sp)
         }
     }
 }
-

@@ -50,6 +50,8 @@ import com.security.zarpay.ui.viewmodel.PayViewModel
 import com.security.zarpay.ui.viewmodel.PaymentState
 import com.security.zarpay.util.rupeesToPaise
 import com.security.zarpay.ui.model.Contact
+import com.security.zarpay.ui.viewmodel.TransactionsViewModel
+import com.security.zarpay.util.recentContacts
 @Composable
 fun PayScreen(
     onContactSelected: () -> Unit = {},
@@ -75,13 +77,9 @@ fun PayScreen(
             payViewModel.resetState()
         }
     }
-    val contacts = listOf(
-        Contact("Niharika", "K8BsLgxcCyf5xZd3breOAXsvZNO2", 12, Color(0xFF6C63FF)),
-        Contact("Priya Sharma", "priya.s@okaxis", 8, Color(0xFF00D9A3)),
-        Contact("Sunil Kumar", "sunil.k@paytm", 5, Color(0xFFFF5C5C)),
-        Contact("Ravi Gupta", "ravi.g@ybl", 3, Color(0xFFFFA726)),
-        Contact("Neha Singh", "neha.singh@icici", 6, Color(0xFF00BCD4)),
-    )
+    val txnViewModel: TransactionsViewModel = viewModel()
+    val txns by txnViewModel.transactions.collectAsState()
+    val contacts = recentContacts(txns, txnViewModel.myUid)
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -102,27 +100,29 @@ fun PayScreen(
 
         when (val s = searchState) {
             SearchState.Idle -> {
-                item {
-                    Text(
-                        text = "FREQUENT CONTACTS",
-                        color = colors.textSecondary,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp
-                    )
-                }
-                items(contacts) { contact ->
-                    ContactListItem(
-                        contact = contact,
-                        onSendClick = {
-                            selectedContact = contact
-                            showDialog = true
-                        }
-                    )
-                    HorizontalDivider(
-                        color = colors.textSecondary.copy(0.15f),
-                        thickness = 0.5.dp,
-                        modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)
-                    )
+                if (contacts.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "FREQUENT CONTACTS",
+                            color = colors.textSecondary,
+                            fontSize = 12.sp,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                    items(contacts) { contact ->
+                        ContactListItem(
+                            contact = contact,
+                            onSendClick = {
+                                selectedContact = contact
+                                showDialog = true
+                            }
+                        )
+                        HorizontalDivider(
+                            color = colors.textSecondary.copy(0.15f),
+                            thickness = 0.5.dp,
+                            modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)
+                        )
+                    }
                 }
             }
 

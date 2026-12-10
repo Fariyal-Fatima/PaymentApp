@@ -1,7 +1,6 @@
 package com.security.zarpay.ui.screen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -19,14 +17,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.security.zarpay.model.SpendingCategory
-import com.security.zarpay.model.Transaction
-import com.security.zarpay.model.TransactionStatus
-import com.security.zarpay.ui.components.BottomNavBar
 import com.security.zarpay.ui.components.FilterChipRow
 import com.security.zarpay.ui.components.PayHeader
 import com.security.zarpay.ui.components.SpendingCard
 import com.security.zarpay.ui.components.StatementCard
-import com.security.zarpay.ui.components.TransactionItem
+
 import com.security.zarpay.ui.theme.ZarPayTheme
 
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,59 +72,17 @@ fun HistoryScreen(
     }
 
 
-    val allTransactions = remember {
-        listOf(
-            Transaction(
-                id = "1",
-                name = "Amit Mehta",
-                date = "Today, 11:42 AM",
-                amount = 500,
-                isCredit = false,
-                status = TransactionStatus.SUCCESS,
-                utr = "4821093",
-                avatarColor = Color(0xFF6C63FF)
-            ),
-            Transaction(
-                id = "2",
-                name = "Priya Sharma",
-                date = "Yesterday",
-                amount = 1200,
-                isCredit = true,
-                status = TransactionStatus.SUCCESS,
-                utr = "3910284",
-                avatarColor = Color(0xFF00D9A3)
-            ),
-            Transaction(
-                id = "3",
-                name = "UPPCL Electric",
-                date = "Jun 8",
-                amount = 1240,
-                isCredit = false,
-                status = TransactionStatus.PROCESSING,
-                avatarColor = Color(0xFFFF5C5C),
-                icon = "bolt"
-            ),
-            Transaction(
-                id = "4",
-                name = "Ravi Gupta",
-                date = "Jun 6",
-                amount = 2000,
-                isCredit = false,
-                status = TransactionStatus.FAILED,
-                statusNote = "Failed — Bank timeout",
-                avatarColor = Color(0xFFFFA726)
-            )
-        )
-    }
+
+
+    val realTransactions = uiState.transactions.sortedByDescending { it.timestamp }
 
     val filteredTransactions = when (selectedFilter) {
-        "Sent" -> allTransactions.filter { !it.isCredit }
-        "Received" -> allTransactions.filter { it.isCredit }
-        "Bills" -> allTransactions.filter { it.name.contains("Electric") || it.name.contains("Bill") }
-        "Failed" -> allTransactions.filter { it.status == TransactionStatus.FAILED }
-        else -> allTransactions
+        "Sent" -> realTransactions.filter { it.amount < 0 }
+        "Received" -> realTransactions.filter { it.amount >= 0 }
+        "Bills" -> realTransactions.filter { it.name.contains("Electric", true) || it.name.contains("Bill", true) }
+        "Failed" -> realTransactions.filter { it.status.equals("FAILED", ignoreCase = true) }
+        else -> realTransactions
     }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -172,24 +125,17 @@ fun HistoryScreen(
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
-                    items(items = uiState.transactions) { tx ->
-                        TransactionRow(tx.name, formatTimestamp(tx.timestamp), tx.amount, tx.status, tx.refId)
+                if (filteredTransactions.isEmpty()) {
+                    item {
+                        Text(
+                            text = "No transactions yet",
+                            color = colors.textSecondary,
+                            fontSize = 13.sp
+                        )
                     }
-                 item {Text(
-                     text = "Demo",
-                     color = colors.textPrimary,
-                     fontSize = 12.sp,
-                     fontWeight = FontWeight.Medium,
-                     modifier = Modifier.padding(top = 8.dp)
-                 )  }
-                items(allTransactions) { t ->
-                    TransactionRow(
-                        t.name,
-                        time = t.date,
-                        t.amount,
-                        status = t.status.name,
-                        refId = t.utr.orEmpty()
-                    )
+                }
+                items(filteredTransactions) { tx ->
+                    TransactionRow(tx.name, formatTimestamp(tx.timestamp), tx.amount, tx.status, tx.refId)
                 }
                 item { Spacer(modifier = Modifier.height(12.dp)) }
             }
