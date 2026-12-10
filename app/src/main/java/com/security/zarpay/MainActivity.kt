@@ -1,13 +1,10 @@
 package com.security.zarpay
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBarDefaults.colors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -17,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.google.firebase.auth.FirebaseAuth
+import com.security.zarpay.agent.AgentScreen
 import com.security.zarpay.ui.components.BottomNavBar
 import com.security.zarpay.ui.screen.HistoryScreen
 import com.security.zarpay.ui.screen.HomeScreen
@@ -26,36 +24,34 @@ import com.security.zarpay.ui.screen.ProfileScreen
 import com.security.zarpay.ui.screen.SignupScreen
 import com.security.zarpay.ui.theme.ZarPayTheme
 import com.security.zarpay.ui.viewmodel.AuthViewModel
-import androidx.compose.foundation.clickable
-import com.security.zarpay.ui.theme.LocalZarPayColors
-
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             ZarPayTheme {
                 ZarPayApp()
             }
         }
     }
+
     @Composable
     fun ZarPayApp() {
         val navController = rememberNavController()
         val currentBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = currentBackStackEntry?.destination?.route ?: "home"
-        val colors = LocalZarPayColors.current
+
         val authViewModel: AuthViewModel = viewModel()
         val startDestination = if (authViewModel.getCurrentUserId() != null) "home" else "login"
+
         val showBottomBar = currentRoute !in listOf("login", "signup")
+
         Scaffold(
             bottomBar = {
                 if (showBottomBar) {
                     BottomNavBar(
                         selectedRoute = currentRoute,
                         onNavigate = { title ->
-                            Log.d("ZarPay", "bottom nav title=$title")
                             val route = title.trim().lowercase()
                             navController.navigate(route) {
                                 launchSingleTop = true
@@ -67,8 +63,7 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 }
-            },
-            containerColor = colors.background,
+            }
         ) { innerPadding ->
             NavHost(
                 navController = navController,
@@ -109,13 +104,18 @@ class MainActivity : ComponentActivity() {
                 }
                 composable(route = "profile") {
                     ProfileScreen(
+                        userName = "Fariyal Fatima",
                         onLogout = {
                             FirebaseAuth.getInstance().signOut()
                             navController.navigate("login") {
-                                popUpTo("home") { inclusive = true }
+                                popUpTo(0) { inclusive = true }
                             }
                         }
                     )
+                }
+                // ── AI Agent Screen ──────────────────────
+                composable(route = "agent") {
+                    AgentScreen(onBack = { navController.popBackStack() })
                 }
             }
         }
