@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.rounded.Paid
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ fun BottomNavBar(selectedRoute: String, onNavigate: (String) -> Unit) {
         NavItem("Home", "home", Icons.Default.Home),
         NavItem("Pay", "pay", Icons.Rounded.Paid),
         NavItem("History", "history", Icons.Default.History),
+        NavItem("Agent", "agent", Icons.Default.SmartToy),
         NavItem("Profile", "profile", Icons.Default.AccountCircle)
     )
 
@@ -58,4 +60,3 @@ fun BottomNavBar(selectedRoute: String, onNavigate: (String) -> Unit) {
         }
     }
 }
-
