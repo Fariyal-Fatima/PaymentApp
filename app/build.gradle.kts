@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-  namespace = "com.security.zarpay"
+    namespace = "com.security.zarpay"
     compileSdk {
         version = release(36)
     }
@@ -40,29 +40,39 @@ android {
     buildFeatures {
         compose = true
     }
-
 }
 
-    dependencies {
-        implementation("org.mindrot:jbcrypt:0.4")
-        implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
-        implementation("com.google.firebase:firebase-database-ktx")
-        implementation("com.google.firebase:firebase-auth-ktx")
-        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+dependencies {
+    // ---------- Firebase (BoM = sab versions ek jagah se) ----------
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
+    implementation("com.google.firebase:firebase-database-ktx")
+    implementation("com.google.firebase:firebase-auth-ktx")
+    implementation("com.google.firebase:firebase-firestore")   // NEW: transactions ke liye
+    implementation("com.google.firebase:firebase-ai")          // version hata diya, BoM chunega
+
+    // ---------- Coroutines (Firebase .await() ke liye) ----------
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+
+    // ---------- Security / Network ----------
+    implementation("org.mindrot:jbcrypt:0.4")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.json:json:20231013")
+
+    // ---------- AndroidX + Compose ----------
     implementation(libs.androidx.core.ktx)
-        implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
     implementation(libs.androidx.lifecycle.runtime.ktx)
-        implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
     implementation(libs.androidx.activity.compose)
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
+    implementation("androidx.navigation:navigation-compose:2.8.0")
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.navigation:navigation-compose:2.7.6")
-    implementation("androidx.compose.material:material-icons-extended:1.6.1")
-    implementation("androidx.navigation:navigation-compose:2.8.0")
+
+    // ---------- Testing ----------
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -70,6 +80,4 @@ android {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-
-
 }

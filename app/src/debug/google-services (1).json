@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "248648394125",
+    "firebase_url": "https://zarpay-91a2e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "zarpay-91a2e",
+    "storage_bucket": "zarpay-91a2e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:248648394125:android:af834d1db16639c13c09c4",
+        "android_client_info": {
+          "package_name": "com.security.zarpay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDt5M5aCO7UOgeqrETa67e-ajdtywyyN48"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
