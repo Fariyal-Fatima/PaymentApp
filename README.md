@@ -1,0 +1,13 @@
+## Screenshots
+
+| Login | Signup | Home |
+|---|---|---|
+| <img src="screenshots/login.jpeg" width="220"> | <img src="screenshots/signup.jpeg" width="220"> | <img src="screenshots/home.jpeg" width="220"> |
+
+| Pay | History | Profile |
+|---|---|---|
+| <img src="screenshots/Pay.jpeg" width="220"> | <img src="screenshots/history.jpeg" width="220"> | <img src="screenshots/profile.jpeg" width="220"> |
+
+| Theme |
+|---|
+| <img src="screenshots/theme2.jpeg" width="220"> |
